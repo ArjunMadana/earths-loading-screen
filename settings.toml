@@ -1,0 +1,8 @@
+capacity = 250
+threshold = 25
+categories = [
+  "Bridges", "Railway stations", "Lighthouses", "Gardens", "Trees",
+  "Flowering plants", "Birds", "Mountain ranges", "Waterfalls", "Islands",
+  "Lakes", "Musical instruments", "Handicrafts", "Windmills", "Towers",
+  "Public squares", "Bicycles", "Boats", "Observatories", "Libraries"
+]
