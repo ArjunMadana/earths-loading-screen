@@ -24,6 +24,17 @@ def resolution():
     return user.GetSystemMetrics(0), user.GetSystemMetrics(1)
 
 
+def startup_time():
+    """Measure from Windows process creation, including Python startup."""
+    kernel = ctypes.windll.kernel32
+    created, exited, system, user, now = (ctypes.c_ulonglong() for _ in range(5))
+    if not kernel.GetProcessTimes(ctypes.c_void_p(-1), ctypes.byref(created),
+                                  ctypes.byref(exited), ctypes.byref(system), ctypes.byref(user)):
+        return "unknown"
+    kernel.GetSystemTimeAsFileTime(ctypes.byref(now))
+    return f"{(now.value - created.value) / 10_000_000:.3f}s"
+
+
 def apply(path):
     spi = ctypes.WinDLL("user32", use_last_error=True).SystemParametersInfoW
     if not spi(20, 0, ctypes.c_wchar_p(str(path)), 3):
@@ -173,7 +184,8 @@ def execute(args):
             handlers.append(logging.StreamHandler())
         logging.basicConfig(handlers=handlers, level=logging.INFO,
                             format="%(asctime)s %(levelname)s %(message)s")
-        logging.info("Starting %s%s", args.command, " dry run" if args.dry_run else "")
+        logging.info("Starting %s%s (process startup %s)", args.command,
+                     " dry run" if args.dry_run else "", startup_time())
         try:
             return run(args, ROOT, tomllib.loads(SETTINGS.read_text(encoding="utf-8")))
         except Exception as error:

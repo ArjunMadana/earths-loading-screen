@@ -8,24 +8,24 @@ Use Windows 10/11, Python 3.11+ and [Ollama for Windows](https://ollama.com/down
 
 ```powershell
 .\install.ps1
-.\.venv\Scripts\python.exe wallpaper.py source --limit 3
+& "$env:LOCALAPPDATA\EarthsLoadingScreen\app\.venv\Scripts\python.exe" wallpaper.py source --limit 3
 ```
 
-Setup creates a virtual environment, runs offline tests, pulls the model and runs a live dry run. The second command seeds a small sample without changing your desktop. Review approved samples in `%LOCALAPPDATA%\EarthsLoadingScreen\available` before deciding whether to enable rotation. **Automated screening can miss disturbing or synthetic images.**
+Setup creates a virtual environment, runs offline tests, downloads the model if missing and runs a live dry run. The second command seeds a small sample without changing your desktop. Review approved samples in `%LOCALAPPDATA%\EarthsLoadingScreen\available` before deciding whether to enable rotation. **Automated screening can miss disturbing or synthetic images.**
 
 ```powershell
-.\.venv\Scripts\python.exe wallpaper.py source
+& "$env:LOCALAPPDATA\EarthsLoadingScreen\app\.venv\Scripts\python.exe" wallpaper.py source
 .\install.ps1 -EnableLogin
 ```
 
-A full batch can take hours. Ctrl+C preserves finished files. Run source again to finish a partial batch. The opt-in installer repeats the checks and registers a current-user Task Scheduler logon task with pythonw.exe. Keep this folder in place. The task has a six-hour limit. No app service or recurring timer is installed. Ollama's own desktop startup setting is independent.
+A full batch can take hours. Ctrl+C preserves finished files. Run source again to finish a partial batch. The opt-in installer repeats the checks and registers a current-user Task Scheduler logon task with pythonw.exe. The login task and shortcut run from `%LOCALAPPDATA%\EarthsLoadingScreen\app` so they can start without waiting for a synced project directory. Manual commands below run the project files. After changing code or settings in the project, rerun `.\install.ps1` to update the installed copy. Use `-EnableLogin` when migrating a previous installation. The task has a six-hour limit. No app service or recurring timer is installed. Ollama's own desktop startup setting is independent.
 
 ## Manual commands
 
 Press **Ctrl+Alt+N** or open **Next Wikipedia Wallpaper** in Start to switch photos. The shortcut uses an approved cached image even during a refill. If the cache is empty during a batch, try again once a photo is ready. Run `.\shortcut.ps1` to recreate the shortcut. Uninstall removes it.
 
 ```powershell
-$python = '.\.venv\Scripts\python.exe'
+$python = "$env:LOCALAPPDATA\EarthsLoadingScreen\app\.venv\Scripts\python.exe"
 & $python wallpaper.py refresh --dry-run
 & $python wallpaper.py source --dry-run
 & $python wallpaper.py refresh
@@ -38,7 +38,7 @@ $python = '.\.venv\Scripts\python.exe'
 - Edit `settings.toml` for discovery categories, capacity (250) and refill threshold (25). At or below the threshold the same process attempts a batch refill. A Windows file lock prevents overlap. New screen sizes trigger re-layout from the cached photo on rotation.
 - Dry runs leave the wallpaper and available collection alone. A sourcing dry run tests a blank image, a live candidate, an unsuitable caption and temporary rendering. Refresh dry runs source only when a refill would be due.
 - Info prints current attribution. Logs rotate under `%LOCALAPPDATA%\EarthsLoadingScreen\run.log`. Exit 1 means an error or no approvals during a requested refill. Exit 2 can mean another run holds the lock.
-- Uninstall removes the scheduled task. After switching wallpapers manually, you can delete the local cache folder and project environment. To remove an unused model run `ollama rm qwen3-vl:4b-instruct`.
+- Uninstall removes the scheduled task. After switching wallpapers manually, you can delete the local cache folder and installed app folder. To remove an unused model run `ollama rm qwen3-vl:4b-instruct`.
 
 ## Selection and safety
 

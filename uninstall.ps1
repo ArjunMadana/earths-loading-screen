@@ -2,7 +2,8 @@ $ErrorActionPreference = 'Stop'
 $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'Next Wikipedia Wallpaper.lnk'
 if (Test-Path -LiteralPath $shortcut) {
     $link = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut)
-    if ($link.WorkingDirectory -eq $PSScriptRoot -and $link.Arguments -eq 'wallpaper.py refresh') {
+    $runtime = Join-Path $env:LOCALAPPDATA 'EarthsLoadingScreen\app'
+    if ($link.WorkingDirectory -in @($PSScriptRoot, $runtime) -and $link.Arguments -eq 'wallpaper.py refresh') {
         Remove-Item -LiteralPath $shortcut
     }
 }
